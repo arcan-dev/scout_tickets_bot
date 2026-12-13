@@ -2,10 +2,8 @@ name: Check Korzh Tickets
 
 on:
   schedule:
-    # Проверка каждые 15 минут (минимальный шаг cron в GitHub Actions — 5 минут;
-    # при высокой нагрузке GitHub может запускать с небольшой задержкой)
     - cron: "*/15 * * * *"
-  workflow_dispatch: # Позволяет запустить проверку вручную одной кнопкой
+  workflow_dispatch:
 
 jobs:
   check:
@@ -15,6 +13,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: last_hash.txt
+          key: page-hash-${{ github.run_id }}
+          restore-keys: |
+            page-hash-
       - name: Install dependencies
         run: pip install requests beautifulsoup4
       - name: Run check
@@ -61,7 +65,7 @@ jobs:
           if prev_hash is None:
               with open(STATE_FILE, "w", encoding="utf-8") as f:
                   f.write(current_hash)
-              send_tg(f"🟢 Бот запущен и сохранил состояние страницы: {URL}")
+              send_tg(f"🟢 Бот запущен и запомнил текущую афишу: {URL}\nТеперь напишу только когда появятся изменения!")
           elif current_hash != prev_hash:
               with open(STATE_FILE, "w", encoding="utf-8") as f:
                   f.write(current_hash)
